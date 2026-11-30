@@ -32,7 +32,7 @@ target "default" {
   tags = ["${REGISTRY}/unity-desktop:latest","${REGISTRY}/unity-desktop:main"]
 
   cache-from = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache"]
-  cache-to = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache,mode=max,compression=zstd,compression-level=12,ignore-error=true"]
+  cache-to = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache,mode=max,compression=zstd,ignore-error=true"]
 
   attest = [
     "type=provenance,mode=max,builder-id=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",

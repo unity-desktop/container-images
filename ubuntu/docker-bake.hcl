@@ -72,7 +72,7 @@ target "default" {
     "type=registry,ref=${REGISTRY}/base:buildcache-${release.codename}",
     "type=registry,ref=${REGISTRY}/builder:buildcache-${release.codename}",
   ]
-  cache-to = ["type=registry,ref=${REGISTRY}/${variant}:buildcache-${release.codename},mode=max,compression=zstd,compression-level=12,ignore-error=true"]
+  cache-to = ["type=registry,ref=${REGISTRY}/${variant}:buildcache-${release.codename},mode=max,compression=zstd,ignore-error=true"]
 
   labels = {
     "org.opencontainers.image.title"         = variant
