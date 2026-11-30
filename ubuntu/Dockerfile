@@ -1,19 +1,19 @@
-# syntax=docker/dockerfile:1.27
+# syntax=docker/dockerfile:1.28
 
-# hadolint ignore=DL3006
-FROM ubuntu-base AS ubuntu
+FROM mkosi-image AS rootfs
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
-# hadolint ignore=DL3008
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    --mount=type=tmpfs,target=/var/log <<-EOT
-    apt-get update
-    apt-get install -y --no-install-recommends apt-transport-oci ca-certificates tini
-    userdel --remove ubuntu
-EOT
+RUN --security=insecure \
+    --mount=type=bind,from=distro,target=/src/ubuntu \
+    --mount=type=bind,from=release,target=/src/release \
+    ["mkosi", "-C", "/src/ubuntu", "--include=/src/release", "build"]
 
+FROM scratch AS base
+
+SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
+
+COPY --link --from=rootfs /out/rootfs/ /
 COPY --link unity.asc /etc/apt/keyrings/unity.asc
 
 ARG SUITE
@@ -26,15 +26,8 @@ COPY <<-EOT /etc/apt/sources.list.d/unity.sources
 	Signed-By: /etc/apt/keyrings/unity.asc
 EOT
 
-FROM scratch AS base
-
-SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
-
-COPY --link --from=ubuntu / /
-
 ENTRYPOINT ["tini", "--"]
 CMD ["bash"]
-
 
 FROM base AS builder
 

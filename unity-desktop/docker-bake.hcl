@@ -27,12 +27,12 @@ target "default" {
   pull       = true
   args = {SOURCE_DATE_EPOCH = SOURCE_DATE_EPOCH}
   contexts = {"ubuntu-base" = "docker-image://ghcr.io/unity-desktop/base:latest"}
-  output = ["type=image,compression=zstd,compression-level=19,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
+  output = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
 
   tags = ["${REGISTRY}/unity-desktop:latest","${REGISTRY}/unity-desktop:main"]
 
   cache-from = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache"]
-  cache-to = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache,mode=max,compression=zstd,compression-level=12,ignore-error=true"]
+  cache-to = ["type=registry,ref=${REGISTRY}/unity-desktop:buildcache,mode=max,compression=zstd,ignore-error=true"]
 
   attest = [
     "type=provenance,mode=max,builder-id=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",

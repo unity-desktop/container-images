@@ -22,8 +22,27 @@ variable "REGISTRY" {
   default = "ghcr.io/${lower(split("/", GITHUB_REPOSITORY)[0])}"
 }
 
+target "os" {
+  dockerfile      = "Dockerfile"
+  pull            = true
+  no-cache-filter = ["rootfs"]
+  entitlements    = ["security.insecure"]
+
+  contexts = {
+    mkosi-image = "docker-image://ghcr.io/slipspace-infra/system-images/mkosi:latest"
+  }
+
+  output = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
+
+  attest = [
+    "type=provenance,mode=max,builder-id=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
+    "type=sbom,generator=docker/buildkit-syft-scanner",
+  ]
+}
+
 target "default" {
-  name = "${variant}-${release.codename}"
+  name     = "${variant}-${release.codename}"
+  inherits = ["os"]
   matrix = {
     variant = ["base", "builder"]
     release = [
@@ -31,10 +50,7 @@ target "default" {
       { version = "26.10", codename = "stonking", alias = "latest" },
     ]
   }
-
-  dockerfile = "Dockerfile"
-  target     = variant
-  pull       = true
+  target = variant
 
   args = {
     SUITE             = release.codename
@@ -42,10 +58,9 @@ target "default" {
   }
 
   contexts = {
-    "ubuntu-base" = "docker-image://ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
+    distro  = "."
+    release = "./${release.codename}"
   }
-
-  output = ["type=image,compression=zstd,compression-level=19,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
 
   tags = [
     "${REGISTRY}/${variant}:${release.version}",
@@ -57,12 +72,7 @@ target "default" {
     "type=registry,ref=${REGISTRY}/base:buildcache-${release.codename}",
     "type=registry,ref=${REGISTRY}/builder:buildcache-${release.codename}",
   ]
-  cache-to = ["type=registry,ref=${REGISTRY}/${variant}:buildcache-${release.codename},mode=max,compression=zstd,compression-level=12,ignore-error=true"]
-
-  attest = [
-    "type=provenance,mode=max,builder-id=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
-    "type=sbom,generator=docker/buildkit-syft-scanner",
-  ]
+  cache-to = ["type=registry,ref=${REGISTRY}/${variant}:buildcache-${release.codename},mode=max,compression=zstd,ignore-error=true"]
 
   labels = {
     "org.opencontainers.image.title"         = variant
@@ -75,7 +85,7 @@ target "default" {
     "org.opencontainers.image.revision"      = GITHUB_SHA
     "org.opencontainers.image.vendor"        = "unity-desktop"
     "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-    "org.opencontainers.image.base.name"     = "ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
+    "org.opencontainers.image.base.name"     = "ghcr.io/slipspace-infra/system-images/mkosi:latest"
   }
 
   annotations = [
@@ -90,7 +100,7 @@ target "default" {
       "org.opencontainers.image.revision"      = GITHUB_SHA
       "org.opencontainers.image.vendor"        = "unity-desktop"
       "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-      "org.opencontainers.image.base.name"     = "ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
+      "org.opencontainers.image.base.name"     = "ghcr.io/slipspace-infra/system-images/mkosi:latest"
     } : "index,manifest:${k}=${v}"
   ]
 }
