@@ -32,7 +32,7 @@ target "os" {
     mkosi-image = "docker-image://ghcr.io/slipspace-infra/system-images/mkosi:latest"
   }
 
-  output = ["type=image,compression=zstd,compression-level=19,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
+  output = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
 
   attest = [
     "type=provenance,mode=max,builder-id=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}",
