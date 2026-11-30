@@ -1,19 +1,30 @@
-# syntax=docker/dockerfile:1.27
+# syntax=docker/dockerfile:1.28
 
-# hadolint ignore=DL3006
-FROM ubuntu-base AS unity-desktop
+FROM mkosi-image AS rootfs
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
-# hadolint ignore=DL3008,DL3015
-RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
-    --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
-    --mount=type=tmpfs,target=/var/log <<-EOT
-    apt-get update
-    DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        ubuntu-minimal ubuntu-standard grub-efi linux-generic
+RUN --security=insecure \
+    --mount=type=bind,from=distro,target=/src/ubuntu \
+    --mount=type=bind,from=release,target=/src/release \
+    ["mkosi", "-C", "/src/ubuntu", "--include=/src/release", "build"]
+
+FROM scratch AS unity-desktop
+
+COPY --link --from=rootfs /out/rootfs/ /
+COPY --link --from=ubuntu-assets /unity.asc /etc/apt/keyrings/unity.asc
+
+ARG SUITE=stonking
+
+COPY <<-EOT /etc/apt/sources.list.d/unity.sources
+	Types: deb
+	URIs: oci://ghcr.io/unity-desktop/ubuntu:${SUITE}
+	Suites: ${SUITE}
+	Components: main
+	Signed-By: /etc/apt/keyrings/unity.asc
 EOT
 
+SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 
 # hadolint ignore=DL3008,DL3015
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
@@ -30,3 +41,6 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
         libgnome-desktop-4-2t64 gsettings-desktop-schemas libgdk-pixbuf-2.0-0 \
         libjson-glib-1.0-0 libwayland-client0 libgraphene-1.0-0
 EOT
+
+ENTRYPOINT ["tini", "--"]
+CMD ["bash"]
