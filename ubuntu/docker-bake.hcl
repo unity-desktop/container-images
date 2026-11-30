@@ -42,7 +42,7 @@ target "default" {
   }
 
   contexts = {
-    "ubuntu-base" = "docker-image://public.ecr.aws/docker/library/ubuntu:${release.version}"
+    "ubuntu-base" = "docker-image://ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
   }
 
   output = ["type=image,compression=zstd,compression-level=19,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
@@ -75,7 +75,7 @@ target "default" {
     "org.opencontainers.image.revision"      = GITHUB_SHA
     "org.opencontainers.image.vendor"        = "unity-desktop"
     "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-    "org.opencontainers.image.base.name"     = "public.ecr.aws/docker/library/ubuntu:${release.version}"
+    "org.opencontainers.image.base.name"     = "ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
   }
 
   annotations = [
@@ -90,7 +90,7 @@ target "default" {
       "org.opencontainers.image.revision"      = GITHUB_SHA
       "org.opencontainers.image.vendor"        = "unity-desktop"
       "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-      "org.opencontainers.image.base.name"     = "public.ecr.aws/docker/library/ubuntu:${release.version}"
+      "org.opencontainers.image.base.name"     = "ghcr.io/muqtxdir/container-images/ubuntu:${release.version}"
     } : "index,manifest:${k}=${v}"
   ]
 }
