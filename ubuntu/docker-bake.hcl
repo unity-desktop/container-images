@@ -29,7 +29,7 @@ target "os" {
   entitlements    = ["security.insecure"]
 
   contexts = {
-    mkosi-image = "docker-image://ghcr.io/slipspace-infra/system-images/mkosi:latest"
+    mkosi-image = "docker-image://ghcr.io/slipstage/images/mkosi:latest"
   }
 
   output = ["type=image,compression=zstd,oci-mediatypes=true,force-compression=true,rewrite-timestamp=${SOURCE_DATE_EPOCH != null}"]
@@ -85,7 +85,7 @@ target "default" {
     "org.opencontainers.image.revision"      = GITHUB_SHA
     "org.opencontainers.image.vendor"        = "unity-desktop"
     "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-    "org.opencontainers.image.base.name"     = "ghcr.io/slipspace-infra/system-images/mkosi:latest"
+    "org.opencontainers.image.base.name"     = "ghcr.io/slipstage/images/mkosi:latest"
   }
 
   annotations = [
@@ -100,7 +100,7 @@ target "default" {
       "org.opencontainers.image.revision"      = GITHUB_SHA
       "org.opencontainers.image.vendor"        = "unity-desktop"
       "org.opencontainers.image.licenses"      = "GPL-3.0-or-later"
-      "org.opencontainers.image.base.name"     = "ghcr.io/slipspace-infra/system-images/mkosi:latest"
+      "org.opencontainers.image.base.name"     = "ghcr.io/slipstage/images/mkosi:latest"
     } : "index,manifest:${k}=${v}"
   ]
 }
